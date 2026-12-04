@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import * as s from "@/db/schema";
 import { assert, audit, nextId, notify, PREFIX, type Ctx } from "../core";
-import { addAllocation, changeContractRate, createOrder, publishRate, sendOrderToFarmers, type AllocationInput, type OrderInput, type RateInput } from "./procurement";
+import { addAllocation, changeContractRate, createOrder, publishRate, sendOrderToFarmers, setOrderStatus, type AllocationInput, type OrderInput, type RateInput } from "./procurement";
 import { createAssignment, type AssignmentInput } from "./field";
 import { decideAdjustment } from "./commerce";
 
@@ -114,7 +114,14 @@ export function decideApproval(ctx: Ctx, approvalId: string, decision: "approved
         resultRef = p.exceptionId as string;
         break;
     }
-  } else if (decision === "rejected") {
+  } else {
+    // an order sent for approval goes back to "proposed" so it can be edited and resubmitted
+    if ((a.actionType === "order_dispatch" || a.actionType === "procurement_order") && p.orderId) {
+      const o = ctx.db.select().from(s.procurementOrders).where(eq(s.procurementOrders.id, p.orderId as string)).get();
+      if (o?.status === "awaiting_approval") setOrderStatus(ctx, o.id, "proposed", `Approval ${decision.replace("_", " ")}: ${notes}`);
+    }
+  }
+  if (decision === "rejected") {
     switch (a.actionType as ApprovalAction) {
       case "maintenance_task":
         ctx.db.update(s.maintenanceRecords).set({ status: "cancelled", notes: `Rejected: ${notes}` }).where(eq(s.maintenanceRecords.id, p.maintenanceId as string)).run();

@@ -301,3 +301,26 @@ export function Meter({ value, max, label, format }: { value: number; max: numbe
     </div>
   );
 }
+
+/** Horizontal workflow stepper. Completed steps green, current emerald ring, terminal-cancelled red. */
+export function Stepper({ stages, current, cancelled, labels }: { stages: readonly string[]; current: string; cancelled?: boolean; labels?: Record<string, string> }) {
+  const idx = stages.indexOf(current);
+  return (
+    <ol className="scrollbar-thin flex items-center gap-0 overflow-x-auto pb-1" aria-label="Workflow progress">
+      {stages.map((st, i) => {
+        const done = !cancelled && i < idx;
+        const cur = !cancelled && i === idx;
+        return (
+          <li key={st} className="flex min-w-0 items-center" aria-current={cur ? "step" : undefined}>
+            <div className="flex flex-col items-center gap-1 px-1">
+              <span className={cn("grid size-6 place-items-center rounded-full border text-[10.5px] font-semibold transition", done ? "border-ok bg-ok text-white" : cur ? "border-emerald bg-emerald-soft text-emerald-strong ring-4 ring-emerald/15" : "border-line-strong bg-surface text-ink-3")}>{done ? "✓" : i + 1}</span>
+              <span className={cn("whitespace-nowrap text-[10.5px]", cur ? "font-semibold text-ink" : "text-ink-3")}>{labels?.[st] ?? statusMeta(st).label}</span>
+            </div>
+            {i < stages.length - 1 && <span className={cn("mb-4 h-px w-6 shrink-0 sm:w-10", done ? "bg-ok" : "bg-line-strong")} />}
+          </li>
+        );
+      })}
+      {cancelled && <li className="ml-3"><Badge tone="bad" dot>Cancelled</Badge></li>}
+    </ol>
+  );
+}

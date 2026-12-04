@@ -13,7 +13,7 @@ import * as P from "../services/procurement";
 import * as FL from "../services/field";
 import * as PR from "../services/production";
 import * as C from "../services/commerce";
-import { decideApproval } from "../services/approvals";
+import { decideApproval, requestApproval } from "../services/approvals";
 import { APPROVAL_PERMISSION, can } from "@/lib/rbac";
 import { VILLAGES } from "@/lib/geo";
 import * as V from "@/lib/schemas";
@@ -67,6 +67,20 @@ export async function addAllocationAction(input: unknown) {
 export async function sendOrderAction(input: unknown) {
   return runAction("procurement:write", z.object({ id: V.id }), input, (ctx, d) => P.sendOrderToFarmers(ctx, d.id), { message: "Order sent to farmers" });
 }
+export async function submitOrderForApprovalAction(input: unknown) {
+  return runAction("procurement:write", z.object({ id: V.id }), input, (ctx, d) => {
+    const o = P.getOrder(ctx, d.id);
+    if (!["draft", "proposed"].includes(o.status)) throw new DomainError(`Only draft or proposed orders can be submitted (currently ${o.status})`);
+    const allocs = ctx.db.select().from(s.orderAllocations).where(eq(s.orderAllocations.orderId, o.id)).all().filter((a) => a.status === "proposed");
+    if (!allocs.length) throw new DomainError("Add at least one farmer allocation first");
+    const total = allocs.reduce((a, x) => a + x.allocatedQtyKg, 0);
+    P.setOrderStatus(ctx, o.id, "awaiting_approval", "Submitted for approval");
+    return requestApproval(ctx, {
+      actionType: "order_dispatch", title: `Send ${o.id} (${(o.requiredQtyKg / 1000).toFixed(1)} t) to ${allocs.length} farmer(s)`, relatedType: "procurement_order", relatedId: o.id, payload: { orderId: o.id },
+      supporting: [{ label: "Allocated", value: `${(total / 1000).toFixed(2)} t of ${(o.requiredQtyKg / 1000).toFixed(2)} t` }, { label: "Target rate", value: `₹${o.targetRate}/kg` }, { label: "Required by", value: o.requiredDate }],
+    });
+  }, { message: "Submitted for approval" });
+}
 export async function updateAllocationAction(input: unknown) {
   return runAction(["procurement:write", "dispatch:write"], V.AllocationUpdateSchema, input, (ctx, d) =>
     P.updateAllocation(ctx, d.id, d.action, { acceptedQtyKg: d.acceptedQtyKg ?? undefined, estCollectionDate: d.estCollectionDate ?? undefined, note: d.note ?? undefined }), { message: "Allocation updated" });
@@ -89,6 +103,15 @@ export async function setContractStatusAction(input: unknown) {
 }
 export async function publishRateAction(input: unknown) {
   return runAction("pricing:approve", V.RateSchema, input, (ctx, { reason, ...d }) => P.publishRate(ctx, d, reason), { message: "Official rate published" });
+}
+
+export async function proposePriceChangeAction(input: unknown) {
+  return runAction(["contracts:write", "pricing:approve"], z.object({ materialTypeId: V.id, material: z.string(), currentRate: z.number(), suggested: V.posNum("Suggested rate"), steps: z.array(z.object({ label: z.string(), value: z.number() })), reason: V.reason }), input, (ctx, d) =>
+    requestApproval(ctx, {
+      actionType: "price_change", title: `Change ${d.material} official rate ₹${d.currentRate.toFixed(2)} → ₹${d.suggested.toFixed(2)}/kg`, relatedType: "material", relatedId: d.materialTypeId,
+      payload: { rate: { materialTypeId: d.materialTypeId, baseRate: d.suggested, qualityAdj: 0, transportAdj: 0, effectiveDate: ctx.now.slice(0, 10) }, reason: d.reason },
+      supporting: d.steps.map((x) => ({ label: x.label, value: `₹${x.value.toFixed(2)}` })),
+    }), { message: "Price suggestion sent for approval — it does not apply until approved" });
 }
 
 // ───────── Operators, vehicles, dispatch, collections ─────────
