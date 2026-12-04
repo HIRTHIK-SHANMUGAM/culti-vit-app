@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ClipboardList, Plus, Sparkles, PackageCheck, Hourglass, Truck } from "lucide-react";
 import { Badge, Button } from "@/components/ui";
 import { DataTable, IdCell, Kpi, Meter, PageHeader, StatusBadge } from "@/components/data";
@@ -12,6 +13,7 @@ import { ORDER_STAGES } from "@/lib/flows";
 type Row = { id: string; material: string; materialTypeId: string; requiredQtyKg: number; orderDate: string; requiredDate: string; status: string; targetRate: number; priority: string; source: string; farmers: number; allocatedKg: number; collectedKg: number; createdBy: string };
 
 export function ProcurementView({ rows, materials, rates, canWrite }: { rows: Row[]; materials: { value: string; label: string }[]; rates: { materialTypeId: string; rate: number }[]; canWrite: boolean }) {
+  const router = useRouter();
   const open = rows.filter((r) => !["completed", "cancelled"].includes(r.status));
   return (
     <>
@@ -19,7 +21,7 @@ export function ProcurementView({ rows, materials, rates, canWrite }: { rows: Ro
         actions={<>
           <Link href="/agents/procurement"><Button variant="secondary"><Sparkles /> Plan with Procurement Agent</Button></Link>
           {canWrite && <FormDialog title="New procurement order" description="Orders start as drafts. Add farmer allocations, then submit for approval before sending." schema={OrderSchema} action={createOrderAction} trigger={<Button><Plus /> New order</Button>}
-            onDone={(d) => { window.location.href = `/procurement/${(d as { id: string }).id}`; }}
+            onDone={(d) => { router.push(`/procurement/${(d as { id: string }).id}`); }}
             defaults={{ priority: "normal", requiredDate: addDays(todayISO(), 10) }}
             fields={[
               { name: "materialTypeId", label: "Material", type: "select", options: materials, required: true, hint: rates.length ? `Official rates: ${rates.map((r) => `${materials.find((m) => m.value === r.materialTypeId)?.label}: ₹${r.rate}`).join(" · ")}` : undefined, span: 2 },

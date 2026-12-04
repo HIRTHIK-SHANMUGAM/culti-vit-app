@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Route, CalendarDays, ListChecks, Truck, Sparkles, PlayCircle, AlertTriangle, CheckCircle2, XCircle, Inbox, MapPin } from "lucide-react";
 import { Badge, Button, Card, CardBody, CardHeader, Menu, MenuContent, MenuItem, MenuTrigger, Segmented } from "@/components/ui";
@@ -18,6 +19,7 @@ type Veh = { id: string; regNumber: string; type: string; capacityKg: number; st
 const STATUS_COLOR: Record<string, string> = { scheduled: "#257de0", in_progress: "#6a4ce2", delayed: "#c2312d", completed: "#0f9f6e", unassigned: "#f2a600" };
 
 export function DispatchView({ assignments, pending, plant, operators, vehicles, canWrite, autoAssign }: { assignments: Asn[]; pending: Pend[]; plant: { lat: number; lng: number; name: string }; operators: Op[]; vehicles: Veh[]; canWrite: boolean; autoAssign?: string }) {
+  const router = useRouter();
   const today = todayISO();
   const [view, setView] = React.useState<"map" | "schedule" | "tasks">("map");
   const [assignFor, setAssignFor] = React.useState<Pend | null>(() => pending.find((p) => p.id === autoAssign) ?? null);
@@ -164,7 +166,7 @@ export function DispatchView({ assignments, pending, plant, operators, vehicles,
             { name: "rejectedKg", label: "Rejected (kg)", type: "number", required: true, hint: "Quality rejection at the farm gate" }, { name: "moisturePct", label: "Moisture (%)", type: "number", step: "0.1" },
             { name: "foreignMatterPct", label: "Foreign matter (%)", type: "number", step: "0.1" }, { name: "farmerConfirmed", label: "Farmer confirmed quantity", type: "switch" },
             { name: "notes", label: "Notes", type: "textarea" },
-          ]} submitLabel="Complete & issue receipt" onDone={(d) => { setComplete(null); const id = (d as { id: string }).id; window.location.href = `/collections/${id}`; }} />
+          ]} submitLabel="Complete & issue receipt" onDone={(d) => { setComplete(null); const id = (d as { id: string }).id; router.push(`/collections/${id}`); }} />
       )}
     </>
   );

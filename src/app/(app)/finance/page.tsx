@@ -5,6 +5,7 @@ import { requirePage } from "@/server/auth";
 import { farmerPayables, productEconomics } from "@/server/queries/metrics";
 import { can } from "@/lib/rbac";
 import { orderValue } from "@/lib/calc";
+import { todayISO } from "@/lib/utils";
 import { FinanceView } from "./view";
 
 export const metadata = { title: "Finance & Revenue · FibreFlow" };
@@ -22,7 +23,7 @@ export default async function FinancePage() {
   const receivables = db.select().from(s.salesOrders).all().filter((o) => o.invoiceStatus === "invoiced" && o.status !== "cancelled").map((o) => {
     const value = orderValue(items.filter((i) => i.salesOrderId === o.id));
     const paid = pays.filter((p) => p.salesOrderId === o.id && p.status === "completed").reduce((a, p) => a + p.amount, 0);
-    const age = Math.floor((Date.now() - new Date(o.orderDate).getTime()) / 86400000);
+    const age = Math.floor((new Date(todayISO()).getTime() - new Date(o.orderDate).getTime()) / 86400000);
     return { id: o.id, buyer: buyers.get(o.buyerId) ?? o.buyerId, invoiceRef: o.invoiceRef ?? "", orderDate: o.orderDate, value, paid, due: value - paid, age };
   }).filter((r) => r.due > 0.5);
   const payments = pays.map((p) => ({ ...p, party: p.partyType === "buyer" ? buyers.get(p.partyId) ?? p.partyId : farmers.get(p.partyId) ?? p.partyId }));

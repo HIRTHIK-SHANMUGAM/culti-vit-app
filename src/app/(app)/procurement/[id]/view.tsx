@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Plus, Send, XCircle, CheckCircle2, History, Users, Truck, Route, ShieldCheck, Clock } from "lucide-react";
 import { Badge, Button, Card, CardBody, CardHeader, DemoTag, Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui";
 import { DataTable, IdCell, KV, Kpi, Meter, PageHeader, StatusBadge, Stepper, Timeline } from "@/components/data";
@@ -19,6 +20,7 @@ export function OrderDetail({ order: o, material, allocations, assignments, coll
   order: Order; material: string; allocations: Alloc[]; assignments: Asn[]; collections: Col[]; events: (typeof S.orderEvents.$inferSelect)[]; approvals: (typeof S.approvals.$inferSelect)[];
   candidates: { value: string; farmId: string | null; label: string; rate: number | null }[]; perms: { write: boolean; dispatch: boolean };
 }) {
+  const router = useRouter();
   const live = allocations.filter((a) => !["cancelled", "declined"].includes(a.status));
   const allocated = live.reduce((a, x) => a + x.allocatedQtyKg, 0);
   const accepted = live.reduce((a, x) => a + x.acceptedQtyKg, 0);
@@ -82,7 +84,7 @@ export function OrderDetail({ order: o, material, allocations, assignments, coll
                   <MenuContent>
                     {r.status === "sent" && <MenuItem onSelect={() => upd.run({ id: r.id, action: "accept", acceptedQtyKg: r.allocatedQtyKg })}>Record farmer acceptance</MenuItem>}
                     {r.status === "sent" && <MenuItem onSelect={() => upd.run({ id: r.id, action: "decline", note: "Farmer declined (recorded by admin)" })}>Record decline</MenuItem>}
-                    {["accepted", "scheduled"].includes(r.status) && <MenuItem onSelect={() => { window.location.href = `/dispatch?assign=${r.id}`; }}>Assign collection…</MenuItem>}
+                    {["accepted", "scheduled"].includes(r.status) && <MenuItem onSelect={() => { router.push(`/dispatch?assign=${r.id}`); }}>Assign collection…</MenuItem>}
                     <MenuItem danger onSelect={() => upd.run({ id: r.id, action: "cancel", note: "Cancelled by administrator" })}>Cancel allocation</MenuItem>
                   </MenuContent>
                 </Menu>

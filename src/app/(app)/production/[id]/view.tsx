@@ -2,7 +2,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { AlertTriangle, Ban, CheckCircle2, Factory, Layers, Play, Pencil, Receipt, Users } from "lucide-react";
-import { Badge, Button, Card, CardBody, CardHeader, DemoTag } from "@/components/ui";
+import { Badge, Button, Card, CardBody, CardHeader } from "@/components/ui";
 import { DataTable, IdCell, KV, Kpi, PageHeader, SimNote, StatusBadge, Stepper, Timeline } from "@/components/data";
 import { ActionButton, ConfirmButton, FormDialog } from "@/components/forms";
 import { ProportionBar } from "@/components/charts";

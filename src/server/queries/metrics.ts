@@ -96,7 +96,6 @@ export function dashboardData(range: { from: string; to: string; days: number })
   const farmers = db.select().from(s.farmers).all();
   const parcels = db.select().from(s.landParcels).all();
   const orders = db.select().from(s.procurementOrders).all();
-  const allocs = db.select().from(s.orderAllocations).all();
   const cols = db.select().from(s.collectionRecords).all();
   const lots = db.select().from(s.inventoryLots).all();
   const machines = db.select().from(s.machines).all();

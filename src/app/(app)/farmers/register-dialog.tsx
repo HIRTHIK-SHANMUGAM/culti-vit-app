@@ -1,6 +1,6 @@
 "use client";
 import * as React from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { z } from "zod";
 import { useRouter } from "next/navigation";
@@ -22,8 +22,8 @@ export function RegisterFarmerDialog() {
   const [dups, setDups] = React.useState<Dup[]>([]);
   const [pending, start] = React.useTransition();
   const form = useForm<In>({ resolver: zodResolver(FarmerSchema) as never, defaultValues: { state: "Tamil Nadu", district: "", taluk: "", village: "", accountStatus: "active", registrationSource: "admin", allowDuplicate: false } });
-  const { register, watch, setValue, formState: { errors } } = form;
-  const district = watch("district"), taluk = watch("taluk");
+  const { register, setValue, control, formState: { errors } } = form;
+  const district = useWatch({ control, name: "district" }), taluk = useWatch({ control, name: "taluk" }), allowDuplicate = useWatch({ control, name: "allowDuplicate" });
   const d = GEO.districts.find((x) => x.name === district);
   const t = d?.taluks.find((x) => x.name === taluk);
   const check = async () => {
@@ -40,7 +40,7 @@ export function RegisterFarmerDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen} size="lg" title="Register farmer" description="Creates a farmer account. Land can be linked from the profile after registration."
       trigger={<Button><UserPlus /> Register farmer</Button>}
-      footer={<><Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button><Button onClick={submit} loading={pending} disabled={dups.length > 0 && !watch("allowDuplicate")}>Register farmer</Button></>}>
+      footer={<><Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button><Button onClick={submit} loading={pending} disabled={dups.length > 0 && !allowDuplicate}>Register farmer</Button></>}>
       <form onSubmit={submit} className="grid grid-cols-1 gap-4 sm:grid-cols-2" noValidate>
         <Field label="Full name" required error={errors.fullName?.message} htmlFor="fn"><Input id="fn" {...register("fullName")} /></Field>
         <Field label="Mobile number" required error={errors.phone?.message} hint="Checked against existing farmers" htmlFor="ph"><Input id="ph" inputMode="tel" placeholder="+91 98xxx xxxxx" {...register("phone", { onBlur: check })} /></Field>
@@ -58,7 +58,7 @@ export function RegisterFarmerDialog() {
             <ul className="mt-1.5 space-y-0.5 text-ink-2">
               {dups.map((x) => <li key={x.id}><Link href={`/farmers/${x.id}`} className="font-mono font-medium text-ink hover:underline" target="_blank">{x.id}</Link> {x.fullName} — {x.reason}</li>)}
             </ul>
-            <label className="mt-2.5 flex items-center gap-2 text-ink-2"><Switch checked={!!watch("allowDuplicate")} onCheckedChange={(v) => setValue("allowDuplicate", v)} /> Register anyway — a duplicate-review exception will be raised (records are never merged automatically)</label>
+            <label className="mt-2.5 flex items-center gap-2 text-ink-2"><Switch checked={!!allowDuplicate} onCheckedChange={(v) => setValue("allowDuplicate", v)} /> Register anyway — a duplicate-review exception will be raised (records are never merged automatically)</label>
           </div>
         )}
         <button type="submit" hidden />

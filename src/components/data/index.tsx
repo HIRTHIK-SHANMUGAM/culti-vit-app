@@ -38,7 +38,7 @@ export function NumberTicker({ value, format }: { value: number; format?: (n: nu
   const mv = useMotionValue(0);
   const spring = useSpring(mv, { damping: 40, stiffness: 140 });
   const f = React.useRef(format);
-  f.current = format;
+  React.useEffect(() => { f.current = format; });
   React.useEffect(() => { if (inView) mv.set(value); }, [inView, value, mv]);
   React.useEffect(() => spring.on("change", (v) => { if (ref.current) ref.current.textContent = f.current ? f.current(v) : Math.round(v).toLocaleString("en-IN"); }), [spring]);
   return <span ref={ref} className="num">{format ? format(0) : "0"}</span>;
@@ -166,7 +166,9 @@ export function DataTable<T extends Record<string, unknown>>({
     }
     return out;
   }, [rows, q, fv, sort, filters, searchKeys, columns, valueOf]);
-  React.useEffect(() => setPage(0), [q, fv]);
+  const filterKey = `${q}|${JSON.stringify(fv)}`;
+  const [seenKey, setSeenKey] = React.useState(filterKey);
+  if (seenKey !== filterKey) { setSeenKey(filterKey); setPage(0); }
   const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const view = filtered.slice(page * pageSize, page * pageSize + pageSize);
   const activeFilters = Object.values(fv).filter(Boolean).length;

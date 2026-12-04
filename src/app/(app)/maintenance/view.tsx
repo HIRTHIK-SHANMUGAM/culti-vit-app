@@ -2,7 +2,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { AlertTriangle, CheckCircle2, Package, Plus, Wrench } from "lucide-react";
-import { Badge, Button, Card, CardBody, CardHeader, DemoTag, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui";
+import { Badge, Button, Card, CardBody, CardHeader, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui";
 import { DataTable, IdCell, Kpi, PageHeader, SimNote, StatusBadge } from "@/components/data";
 import { FormDialog, useAction } from "@/components/forms";
 import { useTabParam } from "@/components/data/range-filter";

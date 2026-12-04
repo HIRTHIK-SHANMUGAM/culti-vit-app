@@ -28,10 +28,13 @@ export function AppShell({ user, counts, notifications, children }: { user: Shel
   const [paletteOpen, setPaletteOpen] = React.useState(false);
   const pathname = usePathname();
 
+  // Read the persisted preference after hydration (localStorage is unavailable during SSR).
   React.useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setCollapsed(localStorage.getItem("ff-sidebar") === "1");
   }, []);
-  React.useEffect(() => setMobileOpen(false), [pathname]);
+  const [seenPath, setSeenPath] = React.useState(pathname);
+  if (seenPath !== pathname) { setSeenPath(pathname); setMobileOpen(false); }
   React.useEffect(() => {
     const h = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -264,7 +267,7 @@ function CommandPalette({ open, onOpenChange, role }: { open: boolean; onOpenCha
     }, 160);
     return () => { clearTimeout(t); ctrl.abort(); };
   }, [q, open]);
-  React.useEffect(() => { if (!open) setQ(""); }, [open]);
+  if (!open && q) setQ("");
   const go = (href: string) => { onOpenChange(false); router.push(href); };
   const pages = NAV.flatMap((s) => s.items).filter((i) => can(role, i.perm));
   const grouped = hits.reduce<Record<string, SearchHit[]>>((a, h) => ((a[h.type] ??= []).push(h), a), {});

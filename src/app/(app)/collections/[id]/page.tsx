@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { eq } from "drizzle-orm";
-import { Receipt, ClipboardCheck, Boxes, AlertTriangle } from "lucide-react";
+import { ClipboardCheck, Boxes, AlertTriangle } from "lucide-react";
 import { getDb } from "@/db/client";
 import * as s from "@/db/schema";
 import { requirePage } from "@/server/auth";

@@ -2,7 +2,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { AlertTriangle, ArrowRight, Check, CheckCircle2, ClipboardCheck, Mic, PhoneCall, Play, Search, Send, TriangleAlert, Wrench } from "lucide-react";
+import { AlertTriangle, ArrowRight, Check, CheckCircle2, ClipboardCheck, Mic, PhoneCall, Search, Send, TriangleAlert, Wrench } from "lucide-react";
 import { Badge, Button, Card, CardBody, CardHeader, DemoTag, Field, Input, NativeSelect } from "@/components/ui";
 import { KV, SimNote } from "@/components/data";
 import { AnswerView } from "@/components/ai";
