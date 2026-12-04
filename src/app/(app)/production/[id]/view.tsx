@@ -33,6 +33,8 @@ export function BatchDetail({ batch: b, machine, operator, product, cost, inputs
   const [costOpen, setCostOpen] = React.useState(false);
   const cancelled = b.status === "cancelled";
   const rawCost = cost.components.find((c) => c.key === "rawMaterial")?.amount ?? 0;
+  const over = ["maintenance", "depreciation", "other"];
+  const bar = [...cost.components.filter((c) => !over.includes(c.key) && (c.amount ?? 0) > 0).map((c) => ({ label: c.label, value: c.amount ?? 0 })), { label: "Machinery, maintenance & other", value: cost.components.filter((c) => over.includes(c.key)).reduce((a, c) => a + (c.amount ?? 0), 0) }].filter((x) => x.value > 0);
   const soldQty = sold.reduce((a, x) => a + x.qty, 0);
   const revenue = sold.reduce((a, x) => a + x.lineTotal, 0);
   const defaultEnd = new Date().toISOString().slice(0, 16);
@@ -66,7 +68,7 @@ export function BatchDetail({ batch: b, machine, operator, product, cost, inputs
           <Card>
             <CardHeader title="Cost breakdown" description="Calculated by the shared cost library" icon={<Receipt />} action={canCosts && b.status === "completed" && <Button size="sm" variant="secondary" onClick={() => setCostOpen(true)}><Pencil /> Edit costs</Button>} />
             <CardBody>
-              <ProportionBar format={fmt.inr} items={cost.components.filter((c) => (c.amount ?? 0) > 0).map((c) => ({ label: c.label, value: c.amount ?? 0 }))} />
+              <ProportionBar format={fmt.inr} items={bar} />
               <table className="mt-4 w-full text-[12.5px]">
                 <thead><tr className="border-b border-line text-left text-[11px] uppercase tracking-wide text-ink-3"><th className="py-1.5">Component</th><th>Basis</th><th className="text-right">Amount</th></tr></thead>
                 <tbody>
