@@ -1,4 +1,4 @@
-import { and, eq, like, ne, or } from "drizzle-orm";
+import { and, eq, like, ne, or, sql } from "drizzle-orm";
 import * as s from "@/db/schema";
 import { assert, audit, diff, event, nextId, notify, PREFIX, type Ctx } from "../core";
 
@@ -25,7 +25,9 @@ export const normalizePhone = (p: string) => p.replace(/[^\d]/g, "").slice(-10);
 /** Duplicate detection: exact phone match, or same email. Similar names alone never count. */
 export function findDuplicates(ctx: Pick<Ctx, "db">, input: { phone: string; email?: string | null }, excludeId?: string) {
   const phone = normalizePhone(input.phone);
-  const conds = [like(s.farmers.phone, `%${phone}`)];
+  // Stored numbers may be formatted ("+91 98765 43210"), so compare with separators stripped.
+  const stripped = sql`replace(replace(replace(replace(${s.farmers.phone}, ' ', ''), '-', ''), '(', ''), ')', '')`;
+  const conds = [sql`${stripped} like ${`%${phone}`}`];
   if (input.email) conds.push(eq(s.farmers.email, input.email));
   const rows = ctx.db
     .select({ id: s.farmers.id, fullName: s.farmers.fullName, phone: s.farmers.phone, village: s.farmers.village, email: s.farmers.email })

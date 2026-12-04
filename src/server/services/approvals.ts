@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import * as s from "@/db/schema";
 import { assert, audit, nextId, notify, PREFIX, type Ctx } from "../core";
 import { addAllocation, changeContractRate, createOrder, publishRate, sendOrderToFarmers, setOrderStatus, type AllocationInput, type OrderInput, type RateInput } from "./procurement";
@@ -89,10 +89,12 @@ export function decideApproval(ctx: Ctx, approvalId: string, decision: "approved
         decideAdjustment(ctx, p.ledgerId as string, true);
         resultRef = p.ledgerId as string;
         break;
-      case "exception_draft":
-        ctx.db.update(s.exceptions).set({ status: "open" }).where(eq(s.exceptions.id, p.exceptionId as string)).run();
+      case "exception_draft": {
+        const ex = ctx.db.select().from(s.exceptions).where(eq(s.exceptions.id, p.exceptionId as string)).get();
+        if (ex?.status === "draft") ctx.db.update(s.exceptions).set({ status: "open" }).where(eq(s.exceptions.id, ex.id)).run();
         resultRef = p.exceptionId as string;
         break;
+      }
     }
   } else {
     // an order sent for approval goes back to "proposed" so it can be edited and resubmitted
@@ -110,7 +112,7 @@ export function decideApproval(ctx: Ctx, approvalId: string, decision: "approved
         decideAdjustment(ctx, p.ledgerId as string, false);
         break;
       case "exception_draft":
-        ctx.db.update(s.exceptions).set({ status: "closed", resolutionNotes: `Draft rejected by administrator: ${notes}` }).where(eq(s.exceptions.id, p.exceptionId as string)).run();
+        ctx.db.update(s.exceptions).set({ status: "closed", resolutionNotes: `Draft rejected by administrator: ${notes}` }).where(and(eq(s.exceptions.id, p.exceptionId as string), eq(s.exceptions.status, "draft"))).run();
         break;
       case "farmer_account_review":
         ctx.db.update(s.farmers).set({ accountStatus: "inactive", notes: `Account review rejected: ${notes}` }).where(eq(s.farmers.id, p.farmerId as string)).run();

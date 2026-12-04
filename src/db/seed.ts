@@ -392,7 +392,7 @@ export function seedDatabase(db: DB, opts: { today?: Date; seed?: number } = {})
       const o = proc.createOrder(when(at(plan.day, 9, 30)), { materialTypeId: plan.mat, requiredQtyKg: plan.qty, orderDate: date(plan.day), requiredDate: date(plan.day + 10), targetRate: officialRate.get(plan.mat)!, priority: plan.priority ?? "normal", notes: plan.stage === "draft" ? "Draft — awaiting farmer allocation." : null });
       if (plan.stage === "draft") continue;
       const cands = farmersFor(plan.mat);
-      const n = Math.min(cands.length, plan.qty > 5500 ? 3 : 2);
+      const n = Math.min(cands.length, plan.stage === "accepted" || plan.qty > 5500 ? 3 : 2);
       const chosen = [...cands].sort(() => rnd() - 0.5).slice(0, n);
       const per = Math.round(plan.qty / n / 100) * 100;
       const allocs = chosen.map((f) => proc.addAllocation(when(at(plan.day, 10)), { orderId: o.id, farmerId: f, farmId: farmerFarm.get(f) ?? null, allocatedQtyKg: per, agreedRate: contractRate.get(f) ?? officialRate.get(plan.mat)!, estCollectionDate: date(plan.day + 4) }).id);

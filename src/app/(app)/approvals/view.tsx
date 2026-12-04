@@ -2,7 +2,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { Bell, Bot, Check, MessageSquareWarning, X } from "lucide-react";
-import { Badge, Button, Card, CardBody, DemoTag, Drawer, Field, Tabs, TabsContent, TabsList, TabsTrigger, Textarea } from "@/components/ui";
+import { Badge, Button, Card, CardBody, DemoTag, Drawer, Field, Segmented, Tabs, TabsContent, TabsList, TabsTrigger, Textarea } from "@/components/ui";
 import { EmptyState, KV, PageHeader, StatusBadge } from "@/components/data";
 import { useAction } from "@/components/forms";
 import { useTabParam } from "@/components/data/range-filter";
@@ -20,8 +20,11 @@ export function ApprovalsView({ approvals, notifications, focus }: { approvals: 
   const [sel, setSel] = React.useState<A | null>(approvals.find((a) => a.id === focus) ?? null);
   const [notes, setNotes] = React.useState("");
   const decide = useAction(decideApprovalAction, { onSuccess: () => setSel(null) });
-  const pending = approvals.filter((a) => a.status === "pending");
-  const decided = approvals.filter((a) => a.status !== "pending");
+  const [source, setSource] = React.useState<"all" | "agent" | "human">(approvals.find((a) => a.id === focus)?.requestedByType === "agent" ? "agent" : "all");
+  const visible = approvals.filter((a) => source === "all" || (source === "agent") === (a.requestedByType === "agent"));
+  const pending = visible.filter((a) => a.status === "pending");
+  const decided = visible.filter((a) => a.status !== "pending");
+  const aiPending = approvals.filter((a) => a.status === "pending" && a.requestedByType === "agent").length;
   const unread = notifications.filter((n) => !n.read).length;
   const go = (a: A, decision: "approved" | "rejected" | "changes_requested") => decide.run({ id: a.id, decision, notes });
   const row = (a: A) => (
@@ -34,6 +37,7 @@ export function ApprovalsView({ approvals, notifications, focus }: { approvals: 
   return (
     <>
       <PageHeader title="Notifications & Approvals" description="Everything that needs an administrator's decision — including every action proposed by an AI agent. Nothing an agent proposes is applied until approved here." />
+      <div className="mb-4 flex flex-wrap items-center gap-3"><Segmented size="sm" value={source} onChange={setSource} options={[{ value: "all", label: "All requests" }, { value: "agent", label: <span className="flex items-center gap-1"><Bot className="size-3.5" /> AI agents{aiPending > 0 && ` (${aiPending})`}</span> }, { value: "human", label: "Staff" }]} />{source === "agent" && <span className="text-[12px] text-ink-3">AI Approval Center — approve, reject or request changes. Agents cannot apply anything themselves.</span>}</div>
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList><TabsTrigger value="pending" count={pending.length}>Pending approvals</TabsTrigger><TabsTrigger value="history" count={decided.length}>Decided</TabsTrigger><TabsTrigger value="notifications" count={unread || undefined}>Notifications</TabsTrigger></TabsList>
         <TabsContent value="pending"><div className="space-y-2">{pending.length ? pending.map(row) : <EmptyState title="Nothing waiting" description="All approval requests have been decided." />}</div></TabsContent>
