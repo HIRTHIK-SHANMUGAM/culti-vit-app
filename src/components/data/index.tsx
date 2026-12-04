@@ -45,10 +45,11 @@ export function NumberTicker({ value, format }: { value: number; format?: (n: nu
 }
 
 // ───────────────────────── KPI card ─────────────────────────
-export type KpiFormat = "int" | "inr" | "inrCompact" | "t" | "pct" | "acres" | "kg";
+export type KpiFormat = "int" | "inr" | "inr2" | "inrCompact" | "t" | "pct" | "acres" | "kg";
 const KPI_FMT: Record<KpiFormat, (n: number) => string> = {
   int: (n) => Math.round(n).toLocaleString("en-IN"),
   inr: (n) => `₹${Math.round(n).toLocaleString("en-IN")}`,
+  inr2: (n) => `₹${n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
   inrCompact: (n) => { const a = Math.abs(n); const s = n < 0 ? "-" : ""; return a >= 1e7 ? `${s}₹${(a / 1e7).toFixed(2)} Cr` : a >= 1e5 ? `${s}₹${(a / 1e5).toFixed(2)} L` : `${s}₹${Math.round(a).toLocaleString("en-IN")}`; },
   t: (n) => `${(n / 1000).toLocaleString("en-IN", { maximumFractionDigits: 1, minimumFractionDigits: 1 })} t`,
   pct: (n) => `${n.toFixed(1)}%`,

@@ -18,3 +18,14 @@ export function lookups() {
   };
 }
 export type Lookups = ReturnType<typeof lookups>;
+
+/** Shared per-machine summary used by list + detail pages. */
+import { depreciationPerHour, maintenanceRatePerHour, sum } from "@/lib/calc";
+export function machineSummary(m: typeof s.machines.$inferSelect, maint: (typeof s.maintenanceRecords.$inferSelect)[]) {
+  const done = maint.filter((x) => x.machineId === m.id && x.status === "completed");
+  const since = m.operatingHours - m.lastServiceHours;
+  return {
+    sinceService: Math.round(since * 10) / 10, remaining: Math.round((m.serviceIntervalHours - since) * 10) / 10, depPerHour: Math.round(depreciationPerHour(m) * 100) / 100,
+    maintPerHour: Math.round(maintenanceRatePerHour(sum(done, (x) => x.cost ?? 0), Math.max(m.operatingHours, 1)) * 100) / 100, maintTotal: sum(done, (x) => x.cost ?? 0),
+  };
+}
