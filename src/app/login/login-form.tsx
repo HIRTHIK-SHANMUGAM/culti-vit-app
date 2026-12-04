@@ -79,7 +79,7 @@ export function LoginForm({ next }: { next: string }) {
       </div>
       <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
         {Object.entries(ROLES).map(([key, r]) => (
-          <button key={key} onClick={() => demo(key)} disabled={pending} className={cn("group flex items-start gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-left transition hover:border-emerald/40 hover:bg-emerald-soft/40 disabled:opacity-60", demoRole === key && "border-emerald bg-emerald-soft")}>
+          <button key={key} data-role={key} onClick={() => demo(key)} disabled={pending} className={cn("group flex items-start gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-left transition hover:border-emerald/40 hover:bg-emerald-soft/40 disabled:opacity-60", demoRole === key && "border-emerald bg-emerald-soft")}>
             <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-emerald" />
             <span>
               <span className="block text-[12.5px] font-medium text-ink">{r.label}</span>

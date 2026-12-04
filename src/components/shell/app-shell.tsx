@@ -166,8 +166,8 @@ function Topbar({ user, counts, notifications, onSearch, onMenu }: { user: Shell
         )}
       </nav>
       <div className="ml-auto flex items-center gap-1.5">
-        <button onClick={onSearch} className="hidden h-8 w-64 items-center gap-2 rounded-lg border border-line bg-surface px-2.5 text-[12.5px] text-ink-3 shadow-[0_1px_1px_rgb(0_0_0/0.02)] transition hover:border-line-strong md:flex" aria-label="Search">
-          <Search className="size-3.5" /> Search farmers, orders, machines…
+        <button onClick={onSearch} className="hidden h-8 w-64 shrink-0 items-center gap-2 rounded-lg border border-line bg-surface px-2.5 text-[12.5px] text-ink-3 shadow-[0_1px_1px_rgb(0_0_0/0.02)] transition hover:border-line-strong md:flex" aria-label="Search">
+          <Search className="size-3.5 shrink-0" /> <span className="truncate whitespace-nowrap">Search farmers, orders…</span>
           <span className="ml-auto flex gap-0.5"><Kbd>⌘</Kbd><Kbd>K</Kbd></span>
         </button>
         <button onClick={onSearch} className="rounded-lg p-2 text-ink-2 hover:bg-sunken md:hidden" aria-label="Search"><Search className="size-4" /></button>

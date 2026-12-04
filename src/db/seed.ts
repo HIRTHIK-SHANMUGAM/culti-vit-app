@@ -323,10 +323,12 @@ export function seedDatabase(db: DB, opts: { today?: Date; seed?: number } = {})
           const mid = M[plan.machine];
           const lots = lotsByMaterial().filter((l) => plan.materials.includes(l.materialTypeId) && l.receivedAt <= at(batchCursor, 6)).sort((a, b) => (a.receivedAt < b.receivedAt ? -1 : 1));
           const avail = lots.reduce((a, l) => a + l.availableKg, 0);
-          if (avail < 2500) continue;
+          // keep a working buffer of raw material in the yard during the last three weeks
+          const usable = avail - (batchCursor > -36 ? 3000 : 0);
+          if (usable < 2500) continue;
           const m = tx.select().from(s.machines).where(eq(s.machines.id, mid)).get()!;
           if (m.status !== "idle") continue;
-          const target = Math.min(avail, Math.round(between(2500, 4200)));
+          const target = Math.min(usable, Math.round(between(2500, 4200)));
           let left = target;
           const inputs: { lotId: string; qtyKg: number }[] = [];
           for (const l of lots) {
